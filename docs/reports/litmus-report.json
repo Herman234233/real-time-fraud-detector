@@ -1,0 +1,126 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "litmuschaos.io/v1alpha1",
+            "kind": "ChaosResult",
+            "metadata": {
+                "creationTimestamp": "2025-08-21T12:07:41Z",
+                "generation": 2,
+                "labels": {
+                    "batch.kubernetes.io/controller-uid": "cdbe72f8-91ef-4f27-b917-3a03a98f27d9",
+                    "batch.kubernetes.io/job-name": "pod-delete-siwxw8",
+                    "chaosUID": "0cb1894b-9cb1-4afd-ad20-050f9beb16ed",
+                    "controller-uid": "cdbe72f8-91ef-4f27-b917-3a03a98f27d9",
+                    "infra_id": "ee3249fd-560c-44f7-8835-fc5ebbe960f6",
+                    "job-name": "pod-delete-siwxw8",
+                    "name": "pod-delete",
+                    "step_pod_name": "exp2-1755778039878-278214412",
+                    "workflow_name": "exp2",
+                    "workflow_run_id": "42ff4e30-6bfa-44d3-9441-8170641937e8"
+                },
+                "name": "pod-delete-xbozfq95-pod-delete",
+                "namespace": "fraud",
+                "resourceVersion": "1755778092857631020",
+                "uid": "3659e8e3-9f57-46dd-8735-3b0446983cbd"
+            },
+            "spec": {
+                "engine": "pod-delete-xbozfq95",
+                "experiment": "pod-delete"
+            },
+            "status": {
+                "experimentStatus": {
+                    "phase": "Completed",
+                    "probeSuccessPercentage": "100",
+                    "verdict": "Pass"
+                },
+                "history": {
+                    "failedRuns": 0,
+                    "passedRuns": 1,
+                    "stoppedRuns": 0,
+                    "targets": [
+                        {
+                            "chaosStatus": "targeted",
+                            "kind": "deployment",
+                            "name": "ft2-fraud-detector"
+                        }
+                    ]
+                },
+                "probeStatuses": [
+                    {
+                        "mode": "Continuous",
+                        "name": "dead-letter-probe",
+                        "status": {
+                            "description": "The URL http://34.58.202.171:8080/probe/dead-letter did respond with correct status code. Actual code: '200'. Expected code: '200'",
+                            "verdict": "Passed"
+                        },
+                        "type": "httpProbe"
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "litmuschaos.io/v1alpha1",
+            "kind": "ChaosResult",
+            "metadata": {
+                "creationTimestamp": "2025-08-21T11:52:03Z",
+                "generation": 2,
+                "labels": {
+                    "batch.kubernetes.io/controller-uid": "84f9d4db-a2bf-4656-8c1e-874f66f77d33",
+                    "batch.kubernetes.io/job-name": "pod-delete-hgs937",
+                    "chaosUID": "e2f9fcea-c601-4214-bd5c-37bc4e0fa535",
+                    "context": "123123_kube-proxy",
+                    "controller-uid": "84f9d4db-a2bf-4656-8c1e-874f66f77d33",
+                    "infra_id": "ee3249fd-560c-44f7-8835-fc5ebbe960f6",
+                    "job-name": "pod-delete-hgs937",
+                    "name": "pod-delete",
+                    "step_pod_name": "exp2-1755777072541-2990492566",
+                    "workflow_name": "exp2",
+                    "workflow_run_id": "eb9b375c-a220-481e-9ced-94a7ac2cc758"
+                },
+                "name": "run-chaospx65z-pod-delete",
+                "namespace": "fraud",
+                "resourceVersion": "1755777209060591009",
+                "uid": "5755fd51-54db-40ff-866a-db77b0125f74"
+            },
+            "spec": {
+                "engine": "run-chaospx65z",
+                "experiment": "pod-delete"
+            },
+            "status": {
+                "experimentStatus": {
+                    "phase": "Completed",
+                    "probeSuccessPercentage": "100",
+                    "verdict": "Pass"
+                },
+                "history": {
+                    "failedRuns": 0,
+                    "passedRuns": 1,
+                    "stoppedRuns": 0,
+                    "targets": [
+                        {
+                            "chaosStatus": "targeted",
+                            "kind": "deployment",
+                            "name": "ft2-fraud-detector"
+                        }
+                    ]
+                },
+                "probeStatuses": [
+                    {
+                        "mode": "Continuous",
+                        "name": "dead-letter-probe",
+                        "status": {
+                            "description": "The URL http://34.58.202.171:8080/probe/dead-letter did respond with correct status code. Actual code: '200'. Expected code: '200'",
+                            "verdict": "Passed"
+                        },
+                        "type": "httpProbe"
+                    }
+                ]
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

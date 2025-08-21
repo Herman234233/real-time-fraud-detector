@@ -6,7 +6,7 @@ image:
 
 resources:
   requests:
-    cpu: "1000m"
+    cpu: "500m"
     memory: "2Gi"
     ephemeral_storage: "1Gi"
   limits:

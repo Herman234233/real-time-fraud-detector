@@ -12,6 +12,6 @@ fraud-detector:
     amount-threshold: ${AMOUNT_THRESHOLD:1000}
     suspicious-accounts: ${SUSPICIOUS_ACCOUNTS:a1,a2}
     risky-countries: ${RISKY_COUNTRIES:US,LY}
-  thread-count: ${THREAD_COUNT:4}
+  thread-count: ${THREAD_COUNT:8}
 
 

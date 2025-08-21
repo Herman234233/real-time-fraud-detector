@@ -212,6 +212,9 @@ helm install chaos litmuschaos/litmus \
 ```
 Then set the port forward of frontend project (port 8185). Using loadBalancer to get External IP and login to Litmus WebUI.
 
+Notices: following bug may stop the experiment in state "QUEUED". Workaround is to remove the template code in chaos experiment YAML.
+Please refer to: https://github.com/litmuschaos/litmus/issues/4246
+
 ### (2) HTTP Probe
 - HTTP Probe is used to determine the status of service. 
 - Since if the service is impacted, messages in Pub/Sub will be failed to acked. After 5 times of retry, the messages will be sent the dead letter topic as configured in previous sections.
@@ -220,11 +223,11 @@ If the subscription of dead letter queue can get messages, it means the status i
 - This API is used as the resilience probing in Litmus chaos experiment.
 
 ### (3) Resilience Test
-- Use a script (/deploy/test/msg_send_*.sh) to send different risk level transaction to queue during the test.
-- Test includes: Network Loss, Pod delete, Node CPU Hog, Node Memory Hog
+- Use TrafficRunner to batch send messages to PubSub.
+- At the same time, run chaos experiments from litmus to delete PODs
 
 ### (4) Report
-- Experiment is on going
+- /docs/reports/litmus-report.json
 
 ## Inside the Architecture
 <a id="inside"></a>
@@ -239,6 +242,7 @@ If the subscription of dead letter queue can get messages, it means the status i
 - Since it's a simple rule-based system, the rules are now configured by using ENV variable. In production, Redis should be used to cache the rules. Eg. amount and risky countries rules should be read from Redis. And suspicious accounts should be store in Redis SET and update in real time.
 - The rule engine may also be upgraded to support weights of different rules to calculate the risk score.
 - Add the rule of transaction frequency by using Redis to cumulate the fraud status.
+- For resilience test, produce more chaos (pod-cpu-hog, pod-network-loss, pod-memory-hog) to verify; Consider latency metric as the probe configuration in chaos experiments.
 
 
 
