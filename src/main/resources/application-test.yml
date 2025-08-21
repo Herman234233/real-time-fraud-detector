@@ -1,0 +1,17 @@
+
+fraud-detector:
+  gcp:
+    project: ${GCP_PROJECT:gen-lang-client-0750197914}
+    topic: ${TOPIC:transactions}
+    subscription: ${SUBSCRIPTION:transactions-sub}
+    alert_topic: ${ALERT_TOPIC:fraud-alerts}
+    alert_subscription: ${ALERT_SUBSCRIPTION:alert-sub}
+    dlq_topic: ${DLQ_SUBSCRIPTION:fraud-dlq}
+    dlq_subscription: ${DLQ_SUBSCRIPTION:fraud-dlq-sub}
+  rules:
+    amount-threshold: ${AMOUNT_THRESHOLD:1000}
+    suspicious-accounts: ${SUSPICIOUS_ACCOUNTS:a1,a2}
+    risky-countries: ${RISKY_COUNTRIES:US,LY}
+  thread-count: ${THREAD_COUNT:4}
+
+

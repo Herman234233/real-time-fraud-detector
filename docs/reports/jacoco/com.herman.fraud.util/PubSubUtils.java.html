@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PubSubUtils.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">real-time-fraud-detector</a> &gt; <a href="index.source.html" class="el_package">com.herman.fraud.util</a> &gt; <span class="el_source">PubSubUtils.java</span></div><h1>PubSubUtils.java</h1><pre class="source lang-java linenums">package com.herman.fraud.util;
+
+import com.google.api.core.ApiFuture;
+import com.google.cloud.pubsub.v1.Publisher;
+import com.google.cloud.pubsub.v1.SubscriptionAdminClient;
+import com.google.protobuf.ByteString;
+import com.google.pubsub.v1.*;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+<span class="fc" id="L14">@Slf4j</span>
+<span class="nc" id="L15">public class PubSubUtils {</span>
+
+    /**
+     * get messages
+     * @param projectId Google Project Id
+     * @param subscription Pub/Sub subscription
+     * @param maxMessageCount max pull count
+     * @return List&lt;ReceivedMessage&gt;
+     */
+    public static List&lt;ReceivedMessage&gt; getMessages(String projectId, String subscription, int maxMessageCount) throws IOException {
+<span class="fc" id="L25">        ProjectSubscriptionName name = ProjectSubscriptionName.of(projectId, subscription);</span>
+
+<span class="fc" id="L27">        try (SubscriptionAdminClient client = SubscriptionAdminClient.create()) {</span>
+<span class="fc" id="L28">            PullRequest request = PullRequest.newBuilder()</span>
+<span class="fc" id="L29">                    .setSubscription(name.toString())</span>
+<span class="fc" id="L30">                    .setMaxMessages(maxMessageCount)</span>
+<span class="fc" id="L31">                    .setReturnImmediately(true)</span>
+<span class="fc" id="L32">                    .build();</span>
+
+<span class="fc" id="L34">            PullResponse response = client.pullCallable().call(request);</span>
+<span class="fc" id="L35">            List&lt;ReceivedMessage&gt; messages = response.getReceivedMessagesList();</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (!messages.isEmpty()) {</span>
+<span class="fc" id="L37">                List&lt;String&gt; ackIds = messages.stream()</span>
+<span class="fc" id="L38">                        .map(ReceivedMessage::getAckId)</span>
+<span class="fc" id="L39">                        .toList();</span>
+<span class="fc" id="L40">                client.acknowledge(name.toString(), ackIds);</span>
+            }
+<span class="fc" id="L42">            return messages;</span>
+        }
+    }
+
+    /**
+     * publish one message
+     * @param projectId Google Project Id
+     * @param topicId Pub/Sub topic ID
+     * @param payload publish message
+     * @return message Id
+     */
+    public static String publish(String projectId, String topicId, String payload) throws Exception {
+<span class="fc" id="L54">        TopicName topicName = TopicName.of(projectId, topicId);</span>
+
+<span class="fc" id="L56">        Publisher publisher = null;</span>
+        try {
+<span class="fc" id="L58">            publisher = Publisher.newBuilder(topicName).build();</span>
+
+<span class="fc" id="L60">            PubsubMessage message = PubsubMessage.newBuilder()</span>
+<span class="fc" id="L61">                    .setData(ByteString.copyFromUtf8(payload))</span>
+<span class="fc" id="L62">                    .build();</span>
+
+<span class="fc" id="L64">            ApiFuture&lt;String&gt; future = publisher.publish(message);</span>
+<span class="fc" id="L65">            return future.get();</span>
+        } finally {
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (publisher != null) {</span>
+<span class="fc" id="L68">                publisher.shutdown();</span>
+<span class="fc" id="L69">                publisher.awaitTermination(1, TimeUnit.MINUTES);</span>
+            }
+        }
+    }
+
+    /**
+     * purge the message in queue
+     * @param projectId Google Project Id
+     * @param subscription Pub/Sub subscription
+     */
+    public static void purgeSubMessages(String projectId, String subscription) throws Exception {
+
+        boolean hasMore;
+        do {
+<span class="fc" id="L83">            log.info(&quot;purgeSubMessages {} - Pull Message&quot;, subscription);</span>
+<span class="fc" id="L84">            List&lt;ReceivedMessage&gt; list = getMessages(projectId, subscription, 1000);</span>
+<span class="fc" id="L85">            log.info(&quot;purgeSubMessages {} - Get Message Count: {}&quot;, subscription, list.size());</span>
+
+<span class="fc bfc" id="L87" title="All 2 branches covered.">            hasMore = !list.isEmpty();</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        } while (hasMore);</span>
+<span class="fc" id="L89">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

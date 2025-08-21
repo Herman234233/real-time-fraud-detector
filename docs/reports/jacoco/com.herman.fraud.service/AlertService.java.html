@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AlertService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">real-time-fraud-detector</a> &gt; <a href="index.source.html" class="el_package">com.herman.fraud.service</a> &gt; <span class="el_source">AlertService.java</span></div><h1>AlertService.java</h1><pre class="source lang-java linenums">package com.herman.fraud.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.api.core.ApiFuture;
+import com.google.cloud.pubsub.v1.Publisher;
+import com.google.protobuf.ByteString;
+import com.google.pubsub.v1.PubsubMessage;
+import com.google.pubsub.v1.TopicName;
+import com.herman.fraud.config.FraudDetectorProps;
+import com.herman.fraud.model.Transaction;
+import jakarta.annotation.PreDestroy;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+
+<span class="fc" id="L19">@Slf4j</span>
+public class AlertService implements AutoCloseable {
+
+<span class="fc" id="L22">    private final ObjectMapper mapper = new ObjectMapper();</span>
+    private final Publisher publisher;
+
+<span class="fc" id="L25">    public AlertService(FraudDetectorProps props) throws IOException {</span>
+<span class="fc" id="L26">        TopicName topicName = TopicName.of(props.getGcp().getProject(), props.getGcp().getAlertTopic());</span>
+<span class="fc" id="L27">        this.publisher = Publisher.newBuilder(topicName).build();</span>
+<span class="fc" id="L28">    }</span>
+
+    /**
+     * Send tx to Pub/Sub - alert topic
+     * @param tx transaction
+     * @throws InterruptedException
+     * @throws ExecutionException
+     * @throws JsonProcessingException
+     */
+    public void publishFraud(Transaction tx) throws InterruptedException, ExecutionException, JsonProcessingException {
+<span class="fc" id="L38">        String payload = mapper.writeValueAsString(tx);</span>
+<span class="fc" id="L39">        PubsubMessage message = PubsubMessage.newBuilder()</span>
+<span class="fc" id="L40">                .setData(ByteString.copyFromUtf8(payload))</span>
+<span class="fc" id="L41">                .build();</span>
+
+<span class="fc" id="L43">        ApiFuture&lt;String&gt; future = publisher.publish(message);</span>
+<span class="fc" id="L44">        future.get();</span>
+<span class="fc" id="L45">    }</span>
+
+    @PreDestroy
+    public void close() throws InterruptedException {
+<span class="fc" id="L49">        publisher.shutdown();</span>
+<span class="fc" id="L50">        publisher.awaitTermination(1, TimeUnit.MINUTES);</span>
+<span class="fc" id="L51">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

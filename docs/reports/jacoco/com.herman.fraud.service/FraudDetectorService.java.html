@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FraudDetectorService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">real-time-fraud-detector</a> &gt; <a href="index.source.html" class="el_package">com.herman.fraud.service</a> &gt; <span class="el_source">FraudDetectorService.java</span></div><h1>FraudDetectorService.java</h1><pre class="source lang-java linenums">package com.herman.fraud.service;
+
+
+import com.google.cloud.logging.Severity;
+import com.herman.fraud.enums.FraudDetectResult;
+import com.herman.fraud.model.Transaction;
+import com.herman.fraud.rules.RuleEngine;
+import lombok.extern.slf4j.Slf4j;
+
+
+<span class="fc" id="L11">@Slf4j</span>
+public class FraudDetectorService {
+
+    private final RuleEngine ruleEngine;
+    private final AlertService alertService;
+    private final LoggingService loggingService;
+
+<span class="fc" id="L18">    public FraudDetectorService(RuleEngine ruleEngine, AlertService alertService, LoggingService loggingService) {</span>
+<span class="fc" id="L19">        this.ruleEngine = ruleEngine;</span>
+<span class="fc" id="L20">        this.alertService = alertService;</span>
+<span class="fc" id="L21">        this.loggingService = loggingService;</span>
+<span class="fc" id="L22">    }</span>
+
+    /**
+     * Detect Fraud and write log / raise alert
+     * @param tx transaction
+     * @throws Exception
+     */
+    public void handleTransaction(Transaction tx) throws Exception {
+<span class="fc" id="L30">        FraudDetectResult result = ruleEngine.detectFraud(tx);</span>
+
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (result.equals(FraudDetectResult.NO_RISK)) {</span>
+<span class="fc" id="L33">            log.debug(&quot;TX_OK id={} account={} amount={}&quot;, tx.transactionId(), tx.accountId(), tx.amount());</span>
+<span class="fc" id="L34">            return;</span>
+        }
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        else if (result.equals(FraudDetectResult.HIGH_RISK)) {</span>
+            // For high risk case, alert directly as well
+<span class="fc" id="L38">            alertService.publishFraud(tx);</span>
+        }
+
+        // Add log for all levels of frauds
+<span class="fc" id="L42">        String logContent = String.format(&quot;fraud tx detected:  id=%s account=%s amount=%s level=%s&quot;,</span>
+<span class="fc" id="L43">                tx.transactionId(), tx.accountId(), tx.amount().toString(), result.name());</span>
+
+        // Log immediately
+<span class="fc" id="L46">        loggingService.writeLog(&quot;FRAUD-DETECTOR&quot;, logContent, Severity.WARNING);</span>
+<span class="fc" id="L47">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

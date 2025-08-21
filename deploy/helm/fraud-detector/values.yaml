@@ -1,0 +1,33 @@
+replicaCount: 3
+
+image:
+  repository: us-central1-docker.pkg.dev/gen-lang-client-0750197914/my-repo/fraud-detector
+  tag: "v2"
+
+resources:
+  requests:
+    cpu: "1000m"
+    memory: "2Gi"
+    ephemeral_storage: "1Gi"
+  limits:
+    ephemeral_storage: "1Gi"
+
+env:
+  GCP_PROJECT: gen-lang-client-0750197914
+  AMOUNT_THRESHOLD: "90"
+  RISKY_COUNTRIES: US,UK
+  TOPIC: transactions
+  SUBSCRIPTION: transactions-sub
+  ALERT_TOPIC: fraud-alerts
+  ALERT_SUBSCRIPTION: alert-sub
+  DLQ_TOPIC: fraud-dlq
+  DLQ_SUBSCRIPTION: fraud-dlq-sub
+
+hpa:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetAverageUndeliveredMessages: 10
+
+serviceAccount:
+  name: fraud-svc-ksa
